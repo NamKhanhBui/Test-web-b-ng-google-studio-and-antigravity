@@ -158,6 +158,18 @@ class FoodController extends Controller
         }
 
         $file = $request->file('image');
+
+        // Tự động đẩy ảnh lên Cloudinary nếu biến môi trường CLOUDINARY_URL tồn tại
+        if (env('CLOUDINARY_URL')) {
+            try {
+                $uploaded = $file->storeOnCloudinary('foods');
+                return $uploaded->getSecurePath();
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        // Lưu local vào public/uploads/foods nếu không có CLOUDINARY_URL
         $directory = public_path('uploads/foods');
         File::ensureDirectoryExists($directory);
 
@@ -171,7 +183,16 @@ class FoodController extends Controller
 
     private function deleteUploadedImage(?string $path): void
     {
-        if ($path && str_starts_with($path, 'uploads/foods/') && File::exists(public_path($path))) {
+        if (!$path) {
+            return;
+        }
+
+        // Nếu là URL online (Cloudinary) thì không xóa local
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return;
+        }
+
+        if (File::exists(public_path($path))) {
             File::delete(public_path($path));
         }
     }

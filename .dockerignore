@@ -1,0 +1,17 @@
+.git
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+node_modules
+vendor
+tests
+storage/*.key
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+.fleet
+.idea
+.vscode

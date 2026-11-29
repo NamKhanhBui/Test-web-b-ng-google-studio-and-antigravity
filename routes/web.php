@@ -15,6 +15,11 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderTrackingController;
 use Illuminate\Support\Facades\Route;
 
+// Health Check (Render keep-alive & uptime monitoring, no DB query)
+Route::get('/health', function () {
+    return response('OK', 200)->header('Content-Type', 'text/plain');
+})->name('health');
+
 // Storefront
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');

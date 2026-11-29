@@ -92,3 +92,51 @@ Tạo thêm database `food_order_test` trên MySQL nếu chưa có, sau đó ch�
 ```bash
 php artisan test
 ```
+
+---
+
+## Hướng dẫn Deploy miễn phí lên Render (TiDB Cloud & Cloudinary)
+
+Dự án đã được cấu hình sẵn **Dockerfile (PHP 8.2 Apache)**, hỗ trợ kết nối MySQL trên TiDB Cloud và lưu trữ hình ảnh trên Cloudinary.
+
+### 1. Chuẩn bị dịch vụ miễn phí
+1. **TiDB Cloud (Serverless MySQL miễn phí):**
+   - Đăng ký tại [tidbcloud.com](https://tidbcloud.com).
+   - Tạo Serverless Cluster (miễn phí), lấy thông tin kết nối: Host, Port (thường là 4000), Database, Username, Password.
+2. **Cloudinary (Lưu trữ ảnh miễn phí):**
+   - Đăng ký tài khoản tại [cloudinary.com](https://cloudinary.com).
+   - Copy biến `API Environment variable` (dạng `cloudinary://API_KEY:API_SECRET@CLOUD_NAME`).
+3. **Google AI Studio (Gemini API):**
+   - Lấy API Key tại [aistudio.google.com](https://aistudio.google.com).
+
+### 2. Deploy lên Render
+1. Đăng nhập [render.com](https://render.com), chọn **New +** &rarr; **Web Service**.
+2. Kết nối tới repository GitHub này.
+3. Cấu hình Web Service:
+   - **Runtime:** `Docker` (Render sẽ tự động build từ `Dockerfile`).
+   - **Instance Type:** `Free`.
+4. Thêm các biến môi trường (**Environment Variables**) trong Render Dashboard:
+   - `APP_NAME`: `Bếp Việt Express`
+   - `APP_ENV`: `production`
+   - `APP_DEBUG`: `false`
+   - `APP_KEY`: *(Chạy `php artisan key:generate --show` để lấy key)*
+   - `APP_URL`: `https://<ten-app-cua-ban>.onrender.com`
+   - `DB_CONNECTION`: `mysql`
+   - `DB_HOST`: `<host-tidb-cloud>`
+   - `DB_PORT`: `4000`
+   - `DB_DATABASE`: `<database-name>`
+   - `DB_USERNAME`: `<username-tidb>`
+   - `DB_PASSWORD`: `<password-tidb>`
+   - `MYSQL_ATTR_SSL_CA`: `/etc/ssl/certs/ca-certificates.crt`
+   - `CLOUDINARY_URL`: `cloudinary://<api_key>:<api_secret>@<cloud_name>`
+   - `GEMINI_API_KEY`: `<your-gemini-api-key>`
+5. Nhấn **Create Web Service**. Khi container khởi động, Render sẽ tự động chạy:
+   `php artisan migrate --force && php artisan db:seed --force && php artisan storage:link && apache2-foreground`
+
+### 3. Giữ Server luôn thức 24/7 (Uptime Monitoring)
+Gói Render Free sẽ ngủ sau 15 phút không có lượt truy cập. Để giữ server luôn thức:
+- Tạo tài khoản miễn phí tại [cron-job.org](https://cron-job.org) hoặc [uptimerobot.com](https://uptimerobot.com).
+- Thiết lập ping định kỳ 5-10 phút/lần tới đường dẫn:
+  `https://<ten-app-cua-ban>.onrender.com/health`
+- Route `/health` trả về `OK` (mã HTTP 200, không tốn tài nguyên truy vấn database).
+

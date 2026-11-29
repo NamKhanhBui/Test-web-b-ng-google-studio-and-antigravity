@@ -1,7 +1,8 @@
 @props(['food', 'class' => 'h-48 w-full'])
 
 @php
-    $hasRealImage = $food->image && file_exists(public_path($food->image));
+    $isRemote = $food->image && (str_starts_with($food->image, 'http://') || str_starts_with($food->image, 'https://'));
+    $hasRealImage = $isRemote || ($food->image && file_exists(public_path($food->image)));
     $slug = $food->category?->slug ?? 'default';
 
     $themes = [
@@ -17,7 +18,7 @@
 @endphp
 
 @if($hasRealImage)
-    <img src="{{ asset($food->image) }}" alt="{{ $food->name }}" {{ $attributes->merge(['class' => $class . ' object-cover']) }}>
+    <img src="{{ $isRemote ? $food->image : asset($food->image) }}" alt="{{ $food->name }}" {{ $attributes->merge(['class' => $class . ' object-cover']) }}>
 @else
     <div {{ $attributes->merge(['class' => $class . ' bg-gradient-to-br ' . $theme['bg'] . ' flex flex-col items-center justify-center relative overflow-hidden select-none p-4']) }}>
         <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/40 blur-sm"></div>

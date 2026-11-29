@@ -348,7 +348,8 @@ PROMPT;
             }
 
             $catSlug = $food->category?->slug ?? 'default';
-            $hasRealImage = $food->image && file_exists(public_path($food->image));
+            $isRemote = $food->image && (str_starts_with($food->image, 'http://') || str_starts_with($food->image, 'https://'));
+            $hasRealImage = $isRemote || ($food->image && file_exists(public_path($food->image)));
 
             $results[] = [
                 'id' => $food->id,
@@ -358,7 +359,7 @@ PROMPT;
                 'price' => $food->price,
                 'effective_price' => $food->effective_price,
                 'formatted_price' => number_format($food->effective_price, 0, ',', '.') . 'đ',
-                'image_url' => $hasRealImage ? asset($food->image) : null,
+                'image_url' => $isRemote ? $food->image : ($hasRealImage ? asset($food->image) : null),
                 'emoji' => $emojiMap[$catSlug] ?? '🍽️',
                 'url' => route('foods.show', $food->slug),
             ];
